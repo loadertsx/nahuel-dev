@@ -1,3 +1,4 @@
+import { APIError } from "better-auth/api";
 import { data, Form, redirect, useActionData } from "react-router";
 import { Button } from "~/components/ui/Button";
 import { TextField } from "~/components/ui/TextField";
@@ -29,13 +30,22 @@ export async function action({ request, context }: Route.ActionArgs) {
 		return data({ error: "Email and password are required" }, { status: 400 });
 	}
 
-	const result = await Auth.signInEmail(
-		request,
-		context.cloudflare.env.BLOG_DB,
-		email,
-		password,
-	);
-	if (!result || !result.response.user) {
+	let result: Awaited<ReturnType<typeof Auth.signInEmail>> | null;
+	try {
+		result = await Auth.signInEmail(
+			request,
+			context.cloudflare.env.BLOG_DB,
+			email,
+			password,
+		);
+	} catch (error) {
+		// Better Auth throws on bad credentials; answer with a generic 401.
+		if (error instanceof APIError) {
+			return data({ error: "Invalid credentials" }, { status: 401 });
+		}
+		throw error;
+	}
+	if (!result?.response.user) {
 		return data({ error: "Invalid credentials" }, { status: 401 });
 	}
 
