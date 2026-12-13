@@ -61,7 +61,7 @@ export function useIndexedDBSync(
 	const { isOnline } = useSyncStatus();
 	const fetcher = useFetcher<SyncResponse>();
 
-	const syncIntervalRef = useRef<NodeJS.Timeout | null>(null);
+	const syncIntervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
 	const isSyncingRef = useRef(false);
 	const pendingInitRef = useRef(false);
 	const lastInitSignatureRef = useRef<string | null>(null);
@@ -81,7 +81,10 @@ export function useIndexedDBSync(
 			return;
 		}
 
-		if (!pendingInitRef.current && lastInitSignatureRef.current === initSignature) {
+		if (
+			!pendingInitRef.current &&
+			lastInitSignatureRef.current === initSignature
+		) {
 			return;
 		}
 

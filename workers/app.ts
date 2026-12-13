@@ -1,4 +1,5 @@
 import { createRequestHandler } from "react-router";
+import { limitLoginAttempt } from "./rate-limit";
 
 declare module "react-router" {
 	export interface AppLoadContext {
@@ -16,6 +17,9 @@ const requestHandler = createRequestHandler(
 
 export default {
 	async fetch(request, env, ctx) {
+		const limited = await limitLoginAttempt(request, env.LOGIN_LIMITER);
+		if (limited) return limited;
+
 		return requestHandler(request, {
 			cloudflare: { env, ctx },
 		});

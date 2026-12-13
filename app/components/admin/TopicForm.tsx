@@ -12,7 +12,10 @@ export interface TopicFormProps {
 
 export function TopicForm({ mode, initialData }: TopicFormProps) {
 	const navigation = useNavigation();
-	const actionData = useActionData<{ error?: string; fieldErrors?: { name?: string } }>();
+	const actionData = useActionData<{
+		error?: string;
+		fieldErrors?: { name?: string };
+	}>();
 	const isSubmitting = navigation.state === "submitting";
 	const [clientError, setClientError] = useState<string | null>(null);
 
@@ -23,7 +26,7 @@ export function TopicForm({ mode, initialData }: TopicFormProps) {
 		const result = topicSchema.safeParse({ name });
 		if (!result.success) {
 			e.preventDefault();
-			setClientError(result.error.errors[0]?.message ?? "Invalid input");
+			setClientError(result.error.issues[0]?.message ?? "Invalid input");
 			return;
 		}
 		setClientError(null);

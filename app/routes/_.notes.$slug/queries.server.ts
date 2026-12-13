@@ -37,6 +37,7 @@ export async function getRelatedNotes(db: Database, noteId: string) {
 		})
 		.from(noteRelations)
 		.innerJoin(notes, eq(noteRelations.relatedNoteId, notes.id))
-		.where(eq(noteRelations.noteId, noteId))
+		// Only published notes: a relation to a draft must not leak its title.
+		.where(and(eq(noteRelations.noteId, noteId), eq(notes.status, "published")))
 		.all();
 }
