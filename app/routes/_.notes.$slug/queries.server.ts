@@ -1,4 +1,4 @@
-import { and, asc, eq } from "drizzle-orm";
+import { and, asc, eq, or, sql } from "drizzle-orm";
 import type { Database } from "~/db";
 import { noteRelations } from "~/db/schemas/note-relations";
 import { notes } from "~/db/schemas/notes";
@@ -29,15 +29,28 @@ export async function getTopicNotes(db: Database, topicId: string) {
 		.all();
 }
 
+/**
+ * Published notes related to a note. A relation is one undirected pair,
+ * so the note may be in either column: join on the other one.
+ */
 export async function getRelatedNotes(db: Database, noteId: string) {
+	const otherNoteId = sql`CASE WHEN ${noteRelations.noteId} = ${noteId}
+		THEN ${noteRelations.relatedNoteId} ELSE ${noteRelations.noteId} END`;
+
 	return await db
-		.select({
-			relatedNoteId: noteRelations.relatedNoteId,
-			title: notes.title,
-		})
+		.selectDistinct({ relatedNoteId: notes.id, title: notes.title })
 		.from(noteRelations)
-		.innerJoin(notes, eq(noteRelations.relatedNoteId, notes.id))
-		// Only published notes: a relation to a draft must not leak its title.
-		.where(and(eq(noteRelations.noteId, noteId), eq(notes.status, "published")))
+		.innerJoin(notes, eq(notes.id, otherNoteId))
+		.where(
+			and(
+				or(
+					eq(noteRelations.noteId, noteId),
+					eq(noteRelations.relatedNoteId, noteId),
+				),
+				// Only published notes: a relation to a draft must not leak its title.
+				eq(notes.status, "published"),
+			),
+		)
+		.orderBy(asc(notes.title))
 		.all();
 }

@@ -1,15 +1,14 @@
-import { eq } from "drizzle-orm";
 import { data } from "react-router";
 import { NoteForm } from "~/components/admin/NoteForm";
 import database from "~/db";
-import { notes } from "~/db/schemas/notes";
 import { requireAdmin } from "~/lib/auth/require-admin.server";
 import { getTopics } from "~/lib/queries/topics.server";
-import { noteSchema } from "~/lib/schemas/note";
+import { noteSchema, relatedNoteIdsSchema } from "~/lib/schemas/note";
 import type { Route } from "./+types/route";
 import {
+	createNote,
 	getAllNotesForSelection,
-	updateNoteRelations,
+	getRelatedNoteIds,
 } from "../admin.notes.$noteId/queries.server";
 
 export async function loader({ request, context }: Route.LoaderArgs) {
@@ -45,48 +44,35 @@ export async function action({ request, context }: Route.ActionArgs) {
 		return data({ error: "Validation failed", fieldErrors }, { status: 400 });
 	}
 
-	const db = database(context.cloudflare.env.BLOG_DB);
-	const noteId = crypto.randomUUID();
-
-	// Insert the note
-	await db.insert(notes).values({
-		id: noteId,
-		title: result.data.title,
-		topicId: result.data.topicId,
-		content: result.data.content,
-		status: result.data.status,
-	});
-
-	// Handle related notes
-	let relatedNoteIds: string[] = [];
-	try {
-		relatedNoteIds = JSON.parse(relatedNoteIdsRaw || "[]");
-	} catch {
-		relatedNoteIds = [];
+	const relatedNoteIds = relatedNoteIdsSchema.safeParse(relatedNoteIdsRaw);
+	if (!relatedNoteIds.success) {
+		return data({ error: "Invalid relatedNoteIds" }, { status: 400 });
 	}
 
-	if (relatedNoteIds.length > 0) {
-		await updateNoteRelations(db, noteId, relatedNoteIds);
+	const db = database(context.cloudflare.env.BLOG_DB);
+	const noteId = crypto.randomUUID();
+	const createdNote = await createNote(
+		db,
+		noteId,
+		result.data,
+		relatedNoteIds.data,
+	);
+	if (!createdNote) {
+		return data({ error: "Failed to create note" }, { status: 500 });
 	}
 
 	// Return the created note for sync confirmation
-	const createdNote = await db
-		.select()
-		.from(notes)
-		.where(eq(notes.id, noteId))
-		.get();
-
 	return data({
 		success: true,
 		note: {
 			id: noteId,
-			title: result.data.title,
-			content: result.data.content,
-			topicId: result.data.topicId,
-			status: result.data.status,
-			createdAt: createdNote?.createdAt ?? new Date().toISOString(),
-			updatedAt: createdNote?.updatedAt ?? new Date().toISOString(),
-			relatedNoteIds,
+			title: createdNote.title,
+			content: createdNote.content,
+			topicId: createdNote.topicId,
+			status: createdNote.status,
+			createdAt: createdNote.createdAt,
+			updatedAt: createdNote.updatedAt,
+			relatedNoteIds: await getRelatedNoteIds(db, noteId),
 		},
 	});
 }
