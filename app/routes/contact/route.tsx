@@ -18,7 +18,7 @@ export default function Contact() {
 				title="Let's work together"
 				lede="I'm always open to new opportunities, collaborations, or just a good conversation about building products. I typically respond within a few days."
 			>
-				<Seal name="exchange" shared />
+				<Seal name="alphonse" shared />
 			</PageIntro>
 			<ul className="divide-y divide-[var(--rule)] border-t border-[var(--rule)]">
 				{CONTACT_LINKS.map((link) => (

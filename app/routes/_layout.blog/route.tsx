@@ -81,7 +81,7 @@ export default function Blog({ loaderData }: Route.ComponentProps) {
 				title="Codex"
 				lede="Thoughts on React, TypeScript, and the craft of building for the web."
 			>
-				<Seal name="hexagram" shared />
+				<Seal name="humanTransmutation" shared />
 			</PageIntro>
 			<Suspense fallback={<ListSkeleton />}>
 				<Await resolve={results}>

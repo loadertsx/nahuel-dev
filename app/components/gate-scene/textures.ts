@@ -1,15 +1,15 @@
 import { CanvasTexture, SRGBColorSpace } from "three";
+import { CIRCLES, type Circle } from "~/components/alchemy/circles";
 
 export type Palette = {
 	stone: string;
 	ink: string;
 	arms: string;
-	bg: string;
 };
 
 export const PALETTES: Record<"light" | "dark", Palette> = {
-	light: { stone: "#f1efea", ink: "#0a0a0a", arms: "#0a0a0a", bg: "#ffffff" },
-	dark: { stone: "#3a3a3a", ink: "#f2f2f2", arms: "#f5f5f5", bg: "#0a0a0a" },
+	light: { stone: "#f1efea", ink: "#0a0a0a", arms: "#0a0a0a" },
+	dark: { stone: "#3a3a3a", ink: "#f2f2f2", arms: "#f5f5f5" },
 };
 
 function canvas(width: number, height: number) {
@@ -21,50 +21,58 @@ function canvas(width: number, height: number) {
 	return { c, ctx };
 }
 
-/** The transmutation circle, drawn on a transparent floor texture. */
+/** Writes clockwise around a circle, centred on `angle` (degrees). */
+function textOnArc(
+	ctx: CanvasRenderingContext2D,
+	{
+		content,
+		center,
+		radius,
+		angle,
+		size,
+	}: NonNullable<Circle["texts"]>[number],
+) {
+	ctx.font = `italic ${size}px "EB Garamond", Georgia, serif`;
+	const widths = [...content].map((char) => ctx.measureText(char).width);
+	const total = widths.reduce((sum, width) => sum + width, 0);
+	let a = (angle * Math.PI) / 180 - total / 2 / radius;
+	[...content].forEach((char, i) => {
+		const half = widths[i] / 2 / radius;
+		a += half;
+		ctx.save();
+		ctx.translate(center[0], center[1]);
+		ctx.rotate(a + Math.PI / 2);
+		ctx.fillText(char, 0, -radius);
+		ctx.restore();
+		a += half;
+	});
+}
+
+/**
+ * The human transmutation circle, the one that opens the Gate, drawn on a
+ * transparent floor texture.
+ */
 export function makeCircleTexture(p: Palette) {
 	const S = 2048;
 	const { c, ctx } = canvas(S, S);
-	const C = S / 2;
+	const { box, lines, marks, fills, texts }: Circle =
+		CIRCLES.humanTransmutation;
+	ctx.scale(S / box[2], S / box[2]);
+	ctx.translate(-box[0], -box[1]);
 	ctx.strokeStyle = p.ink;
 	ctx.fillStyle = p.ink;
-	ctx.lineCap = "round";
+	ctx.textAlign = "center";
 
-	const ring = (r: number, w: number) => {
-		ctx.lineWidth = w;
-		ctx.beginPath();
-		ctx.arc(C, C, r, 0, Math.PI * 2);
-		ctx.stroke();
-	};
-	ring(1000, 10);
-	ring(800, 6);
-	ring(420, 5);
-	ring(150, 4);
-
-	const hex = (off: number) => {
-		ctx.lineWidth = 6;
-		ctx.beginPath();
-		for (let i = 0; i < 3; i++) {
-			const a = off + (i * Math.PI * 2) / 3;
-			const x = C + Math.cos(a) * 800;
-			const y = C + Math.sin(a) * 800;
-			if (i === 0) ctx.moveTo(x, y);
-			else ctx.lineTo(x, y);
-		}
-		ctx.closePath();
-		ctx.stroke();
-	};
-	hex(-Math.PI / 2);
-	hex(Math.PI / 2);
-
-	for (let i = 0; i < 6; i++) {
-		const a = -Math.PI / 2 + (i * Math.PI) / 3;
-		ctx.fillStyle = p.bg;
-		ctx.beginPath();
-		ctx.arc(C + Math.cos(a) * 800, C + Math.sin(a) * 800, 60, 0, Math.PI * 2);
-		ctx.fill();
-		ctx.stroke();
+	for (const { d, bold } of lines) {
+		ctx.lineWidth = bold ? 7 : 4;
+		ctx.stroke(new Path2D(d));
 	}
+	for (const { d, width } of marks ?? []) {
+		ctx.lineWidth = width;
+		ctx.stroke(new Path2D(d));
+	}
+	for (const d of fills ?? []) ctx.fill(new Path2D(d));
+	for (const text of texts ?? []) textOnArc(ctx, text);
 
 	const tex = new CanvasTexture(c);
 	tex.colorSpace = SRGBColorSpace;

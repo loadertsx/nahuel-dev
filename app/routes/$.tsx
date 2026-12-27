@@ -21,7 +21,7 @@ export default function NotFound() {
 				title="Page not found"
 				lede="It was taken as the toll. Whatever you were looking for, it isn't here — perhaps it never was."
 			>
-				<Seal name="broken" shared />
+				<Seal name="bloodSeal" shared />
 			</PageIntro>
 			<ArmLink to="/">Back to home</ArmLink>
 		</section>

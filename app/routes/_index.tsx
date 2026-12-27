@@ -17,17 +17,17 @@ export const meta: Route.MetaFunction = () => {
 
 const STEPS = [
 	{
-		seal: "comprehension",
+		seal: "basicWhole",
 		title: "Comprehension",
 		body: "Understand the problem, the people and the constraints before a single line is written.",
 	},
 	{
-		seal: "deconstruction",
+		seal: "basicParts",
 		title: "Deconstruction",
 		body: "Break it into simple, honest parts. Keep only what earns its place.",
 	},
 	{
-		seal: "reconstruction",
+		seal: "basic",
 		title: "Reconstruction",
 		body: "Rebuild it as a product that feels inevitable — nothing lost, nothing wasted.",
 	},

@@ -82,7 +82,7 @@ export default function Notes({ loaderData }: Route.ComponentProps) {
 				title="Grimoire"
 				lede="Quick references and learnings, bound into volumes by topic."
 			>
-				<Seal name="pentagram" shared />
+				<Seal name="edward" shared />
 			</PageIntro>
 
 			<nav aria-label="Topics" className="flex flex-wrap gap-x-7 pb-6 md:pb-8">

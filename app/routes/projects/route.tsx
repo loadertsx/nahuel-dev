@@ -66,7 +66,7 @@ export default function Projects() {
 				title="Transmutations"
 				lede="A collection of products and experiments I've built. Each one taught me something new about crafting better software."
 			>
-				<Seal name="squaredCircle" shared />
+				<Seal name="flame" shared />
 			</PageIntro>
 			<div className="divide-y divide-[var(--rule)] border-t border-[var(--rule)]">
 				{projectsItems.map((project) => (

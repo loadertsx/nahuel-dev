@@ -52,7 +52,7 @@ export function LazyGateScene({
 
 	const fallback = (
 		<div className={className}>
-			<Seal name="hexagram" still className="size-full p-[8%]" />
+			<Seal name="humanTransmutation" still className="size-full p-[8%]" />
 		</div>
 	);
 	if (!mounted || !GateScene) return fallback;
