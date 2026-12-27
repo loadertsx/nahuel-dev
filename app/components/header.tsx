@@ -59,6 +59,7 @@ export default function Header() {
 					<NavLink
 						key={link.href}
 						to={link.href}
+						prefetch="intent"
 						viewTransition
 						className="group/nav relative inline-flex items-center min-h-11 text-[var(--muted)] hover:text-[var(--ink)] aria-[current=page]:text-[var(--ink)] transition-colors"
 					>

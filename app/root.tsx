@@ -1,3 +1,4 @@
+import bodyFont from "@fontsource/eb-garamond/files/eb-garamond-latin-400-normal.woff2?url";
 import Footer from "./components/footer";
 import Header from "./components/header";
 import "./app.css";
@@ -13,18 +14,15 @@ import {
 import type { Route } from "./+types/root";
 import { THEME_SCRIPT, ThemeProvider } from "./utils/theme-provider";
 
-const FONTS =
-	"https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@400;500&display=swap";
-
+// The rest of the fonts load on demand; this one is on every page.
 export const links = () => [
-	{ rel: "preconnect", href: "https://fonts.googleapis.com" },
 	{
-		rel: "preconnect",
-		href: "https://fonts.gstatic.com",
+		rel: "preload",
+		as: "font",
+		type: "font/woff2",
+		href: bodyFont,
 		crossOrigin: "anonymous",
 	},
-	{ rel: "preload", as: "style", href: FONTS },
-	{ rel: "stylesheet", href: FONTS },
 ];
 
 export function Layout({ children }: { children: React.ReactNode }) {
@@ -34,12 +32,13 @@ export function Layout({ children }: { children: React.ReactNode }) {
 			<head>
 				<meta charSet="utf-8" />
 				<meta name="viewport" content="width=device-width, initial-scale=1" />
-				<Meta />
-				<Links />
+				{/* Before any stylesheet: a script after one has to wait for it. */}
 				<script
 					// biome-ignore lint/security/noDangerouslySetInnerHtml: static string
 					dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }}
 				/>
+				<Meta />
+				<Links />
 			</head>
 			<body className="overflow-x-clip font-sans">
 				<ThemeProvider>

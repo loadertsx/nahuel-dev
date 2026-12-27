@@ -29,7 +29,12 @@ export function ArmLink({
 		);
 	}
 	return (
-		<Link to={target.to} viewTransition className={CLASS_NAME}>
+		<Link
+			to={target.to}
+			prefetch="intent"
+			viewTransition
+			className={CLASS_NAME}
+		>
 			{content}
 		</Link>
 	);
