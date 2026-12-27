@@ -1,15 +1,13 @@
 import { data, Link } from "react-router";
+import { twMerge } from "tailwind-merge";
+import { ArmLink } from "~/components/alchemy/arm-link";
 import { IndexRow } from "~/components/alchemy/index-row";
-import { Eyebrow, Ornament } from "~/components/alchemy/ornament";
-import { SigilLink } from "~/components/alchemy/sigil-link";
 import { MarkdownView } from "~/components/markdown";
 import database from "~/db";
-import { manuscriptDate, parseTimestamp, toRoman } from "~/utils/manuscript";
+import { formatDate, parseTimestamp } from "~/utils/dates";
 import { markdownParser } from "~/utils/md.server";
 import type { Route } from "../_.notes.$slug/+types/route";
 import { getNote, getRelatedNotes, getTopicNotes } from "./queries.server";
-
-export const handle = { plate: "Plate VI · Folio" };
 
 export async function loader({ params, context }: Route.LoaderArgs) {
 	const db = database(context.cloudflare.env.BLOG_DB);
@@ -28,10 +26,8 @@ export async function loader({ params, context }: Route.LoaderArgs) {
 	return data({
 		title: note.title,
 		content: note.content && markdownParser(note.content),
-		volume: note.topicName,
-		date: date ? manuscriptDate(date) : null,
-		folio: index + 1,
-		folios: volume.length,
+		topic: { id: note.topicId, name: note.topicName },
+		date: date ? formatDate(date, { long: true }) : null,
 		previous: volume[index - 1] ?? null,
 		next: volume[index + 1] ?? null,
 		relatedNotes,
@@ -45,70 +41,51 @@ export const meta = ({ data }: Route.MetaArgs) => {
 	];
 };
 
-function FolioCard({
+function Neighbour({
 	label,
 	note,
-	align,
+	className,
 }: {
 	label: string;
-	note: { id: string; title: string } | null;
-	align: "start" | "end";
+	note: { id: string; title: string };
+	className?: string;
 }) {
-	const to = note ? `/notes/${note.id}` : "/notes";
 	return (
-		<Link
-			to={to}
-			viewTransition
-			className={`group flex-1 flex flex-col gap-2.5 border border-[var(--ink)] px-[22px] py-5 ${align === "end" ? "md:items-end md:text-right" : ""}`}
-		>
-			<span className="caps text-[0.68rem] text-[var(--muted)] group-hover:text-[var(--ink)]">
-				{label}
-			</span>
-			<span className="font-serif font-medium text-[1.5rem] md:text-[1.75rem] leading-[1.15] group-hover:italic">
-				{note?.title ?? "All folios"}
-			</span>
-		</Link>
+		<div className={twMerge("flex flex-col gap-1", className)}>
+			<span className="text-[var(--muted)]">{label}</span>
+			<ArmLink to={`/notes/${note.id}`}>{note.title}</ArmLink>
+		</div>
 	);
 }
 
 export default function NoteId({ loaderData }: Route.ComponentProps) {
-	const {
-		title,
-		content,
-		volume,
-		date,
-		folio,
-		folios,
-		previous,
-		next,
-		relatedNotes,
-	} = loaderData;
+	const { title, content, topic, date, previous, next, relatedNotes } =
+		loaderData;
 
 	return (
-		<div className="max-w-[760px] pt-8 md:pt-14 pb-8 space-y-6">
-			<SigilLink to="/notes">Back to the Grimoire</SigilLink>
-			<Eyebrow fig="Volume" label={volume} />
-			<h1 className="font-serif font-light display-plate leading-[0.92] tracking-[-0.02em]">
-				{title}
-			</h1>
-			<p className="flex flex-wrap gap-x-3.5 gap-y-1 caps text-[0.68rem] text-[var(--muted)]">
-				{date && <span>{date}</span>}
-				<span aria-hidden="true">·</span>
-				<span>
-					Folio {toRoman(folio)} of {toRoman(folios)}
-				</span>
+		<div className="max-w-[680px] mx-auto pt-12 md:pt-24">
+			<p className="text-[var(--muted)]">
+				<Link
+					to={`/notes?topic=${topic.id}`}
+					viewTransition
+					className="underline-hairline hover:text-[var(--ink)] transition-colors"
+				>
+					{topic.name}
+				</Link>
+				{date && `, ${date}`}
 			</p>
+			<h1 className="display-folio mt-4 mb-10 md:mb-14">{title}</h1>
 
-			<div className="folio border-t border-[var(--ink)] pt-8 md:pt-10">
+			<div className="folio">
 				{content && <MarkdownView content={content} />}
 			</div>
 
 			{relatedNotes.length > 0 && (
-				<section className="pt-6">
-					<p className="caps text-[0.68rem] text-[var(--muted)] pb-3">
-						Related folios
-					</p>
-					<div className="border-t border-[var(--ink)]">
+				<section className="pt-16 md:pt-20">
+					<h2 className="text-[1.25rem] text-[var(--muted)] pb-3">
+						Related notes
+					</h2>
+					<div className="divide-y divide-[var(--rule)] border-t border-[var(--rule)]">
 						{relatedNotes.map((note) => (
 							<IndexRow
 								key={note.relatedNoteId}
@@ -120,15 +97,21 @@ export default function NoteId({ loaderData }: Route.ComponentProps) {
 				</section>
 			)}
 
-			<Ornament className="pt-6 [&>span:first-child]:bg-[var(--rule)] [&>span:last-child]:bg-[var(--rule)]" />
-			<nav className="flex flex-col md:flex-row gap-4">
-				<FolioCard
-					label={previous ? "Previous folio" : "The Grimoire"}
-					note={previous}
-					align="start"
-				/>
-				{next && <FolioCard label="Next folio" note={next} align="end" />}
-			</nav>
+			{(previous || next) && (
+				<nav
+					aria-label="More in this topic"
+					className="grid md:grid-cols-2 gap-8 mt-16 md:mt-20 pt-8 border-t border-[var(--rule)]"
+				>
+					{previous && <Neighbour label="Previous" note={previous} />}
+					{next && (
+						<Neighbour
+							label="Next"
+							note={next}
+							className="md:col-start-2 md:items-end md:text-right"
+						/>
+					)}
+				</nav>
+			)}
 		</div>
 	);
 }

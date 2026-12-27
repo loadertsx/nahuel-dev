@@ -1,18 +1,14 @@
-const SKELETON_IDS = ["sk-1", "sk-2", "sk-3", "sk-4", "sk-5", "sk-6"] as const;
+const WIDTHS = ["62%", "48%", "71%", "55%", "40%"];
 
 export default function ListSkeleton() {
 	return (
-		<div className="space-y-1">
-			{SKELETON_IDS.map((id) => (
-				<div
-					key={id}
-					className="flex items-center justify-between py-4 border-b border-[var(--color-border)] dark:border-[var(--color-dark-border)]"
-				>
+		<div className="divide-y divide-[var(--rule)] border-t border-[var(--rule)]">
+			{WIDTHS.map((width) => (
+				<div key={width} className="py-7">
 					<div
-						className="h-5 bg-[var(--color-border)] dark:bg-[var(--color-dark-border)] rounded animate-pulse"
-						style={{ width: `${Math.random() * 40 + 40}%` }}
+						className="h-5 bg-[var(--rule)] animate-pulse"
+						style={{ width }}
 					/>
-					<div className="h-4 w-16 bg-[var(--color-border)] dark:bg-[var(--color-dark-border)] rounded animate-pulse" />
 				</div>
 			))}
 		</div>

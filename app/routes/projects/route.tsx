@@ -1,5 +1,6 @@
 import type { MetaFunction } from "react-router";
-import { PlateIntro } from "~/components/alchemy/ornament";
+import { PageIntro } from "~/components/alchemy/page-intro";
+import { Seal } from "~/components/alchemy/seal";
 import CardProject from "./components/card-project";
 
 const projectsItems = [
@@ -51,8 +52,6 @@ const projectsItems = [
 	},
 ];
 
-export const handle = { plate: "Plate III · Transmutations" };
-
 export const meta: MetaFunction = () => {
 	return [
 		{ title: "Projects - Loadertsx" },
@@ -62,26 +61,16 @@ export const meta: MetaFunction = () => {
 
 export default function Projects() {
 	return (
-		<section className="pb-8">
-			<PlateIntro
-				fig="Fig. III"
-				label="Selected Work"
-				title="The"
-				titleItalic="Transmutations."
+		<section>
+			<PageIntro
+				title="Transmutations"
 				lede="A collection of products and experiments I've built. Each one taught me something new about crafting better software."
-				note="— nothing is gained without sacrifice"
-			/>
-			<div className="grid gap-5 md:gap-7 md:grid-cols-2">
-				{projectsItems.map((project, index) => (
-					<CardProject
-						key={project.title}
-						title={project.title}
-						content={project.content}
-						deployLink={project.deployLink}
-						codeLink={project.codeLink}
-						tags={project.tags}
-						index={index}
-					/>
+			>
+				<Seal name="flame" shared />
+			</PageIntro>
+			<div className="divide-y divide-[var(--rule)] border-t border-[var(--rule)]">
+				{projectsItems.map((project) => (
+					<CardProject key={project.title} {...project} />
 				))}
 			</div>
 		</section>

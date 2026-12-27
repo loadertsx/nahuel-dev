@@ -5,6 +5,8 @@
     "": {
       "name": "nahuel-dev",
       "dependencies": {
+        "@fontsource/eb-garamond": "^6.0.1",
+        "@fontsource/ibm-plex-mono": "^6.0.1",
         "@markdoc/markdoc": "^0.4.0",
         "@react-router/cloudflare": "^7.18.7",
         "@react-router/fs-routes": "^7.18.7",
@@ -247,6 +249,10 @@
     "@esbuild/win32-ia32": ["@esbuild/win32-ia32@0.25.4", "", { "os": "win32", "cpu": "ia32" }, "sha512-i1sW+1i+oWvQzSgfRcxxG2k4I9n3O9NRqy8U+uugaT2Dy7kLO9Y7wI72haOahxceMX8hZAzgGou1FhndRldxRg=="],
 
     "@esbuild/win32-x64": ["@esbuild/win32-x64@0.25.4", "", { "os": "win32", "cpu": "x64" }, "sha512-nOT2vZNw6hJ+z43oP1SPea/G/6AbN6X+bGNhNuq8NtRHy4wsMhw765IKLNmnjek7GvjWBYQ8Q5VBoYTFg9y1UQ=="],
+
+    "@fontsource/eb-garamond": ["@fontsource/eb-garamond@6.0.1", "", {}, "sha512-wkxNwCgHpqCk6Bua2rQ00vBsFp739PhcAX2KwRA0WeZumn12JPBvLWl7F/wyWIgIdjwNo2c4tsk5ceNt1HgF9Q=="],
+
+    "@fontsource/ibm-plex-mono": ["@fontsource/ibm-plex-mono@6.0.1", "", {}, "sha512-toZqdB27XPNgxVFgI9Tb+plJW+bYpppIKFObbFZCG31Vf5RC3e5xvRK1n7vxTTVGf3Z7qfHvFmTZ/GaawWpY5w=="],
 
     "@formatjs/ecma402-abstract": ["@formatjs/ecma402-abstract@2.0.0", "", { "dependencies": { "@formatjs/intl-localematcher": "0.5.4", "tslib": "^2.4.0" } }, "sha512-rRqXOqdFmk7RYvj4khklyqzcfQl9vEL/usogncBHRZfZBDOwMGuSRNFl02fu5KGHXdbinju+YXyuR+Nk8xlr/g=="],
 
