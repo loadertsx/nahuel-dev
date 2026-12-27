@@ -6,13 +6,11 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 @theme {
-  /* Alchemical manuscript: engraved ink on paper, one red — the Stone. */
+  /* The white void in front of the Gate: ink on paper, one typeface,
+     one red — the Stone. */
   --font-sans: "EB Garamond", ui-serif, Georgia, "Times New Roman", serif;
-  --font-serif: "Cormorant Garamond", ui-serif, Georgia, "Times New Roman", serif;
-  --font-caps: "Cinzel", "Cormorant Garamond", ui-serif, serif;
-  --font-script: "Pinyon Script", "Cormorant Garamond", cursive;
+  --font-serif: var(--font-sans);
   --font-mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
-  --font-symbols: "Noto Sans Symbols", "Segoe UI Symbol", ui-serif, serif;
 
   /* Light mode colors */
   --color-bg: #FFFFFF;
@@ -58,15 +56,6 @@ html {
   scroll-behavior: smooth;
 }
 
-/* Prevent font flash - hide content until fonts load */
-html:not(.fonts-loaded) body {
-  opacity: 0;
-}
-
-html.fonts-loaded body {
-  opacity: 1;
-}
-
 html.dark {
   color-scheme: dark;
 }
@@ -87,60 +76,28 @@ body {
   color: var(--color-dark-text);
 }
 
-/* Subtle noise texture overlay */
-body::before {
-  content: "";
-  position: fixed;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
-  opacity: 0.015;
-  z-index: 100;
-  pointer-events: none;
-  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
-}
-
-.dark body::before {
-  opacity: 0.03;
-}
-
 /* Selection styling: inverted ink */
 ::selection {
   background-color: var(--ink);
   color: var(--paper);
 }
 
-/* Smooth link underlines */
-.link-underline {
-  position: relative;
-  text-decoration: none;
-}
-
-.link-underline::after {
-  content: "";
-  position: absolute;
-  bottom: -2px;
-  left: 0;
-  width: 100%;
-  height: 1px;
-  background-color: currentColor;
-  transform: scaleX(0);
-  transform-origin: right;
-  transition: transform 0.3s ease;
-}
-
-.link-underline:hover::after {
-  transform: scaleX(1);
-  transform-origin: left;
+/* Links that sit in running text or stand alone: a hairline under the words */
+.underline-hairline {
+  text-decoration: underline;
+  text-decoration-color: var(--rule-strong);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.3em;
 }
 
 /* Typography refinements (in the base layer so utilities can override) */
 @layer base {
   h1, h2, h3, h4, h5, h6 {
     font-family: var(--font-serif);
-    font-weight: 500;
-    letter-spacing: -0.02em;
+    font-weight: 400;
+    letter-spacing: -0.015em;
+    /* browsers drop ligatures on tracked text; "fi" needs its own */
+    font-feature-settings: "liga";
     line-height: 1.2;
   }
 }
@@ -333,7 +290,7 @@ pre[class*="language-"] {
 
 :not(pre) > code[class*="language-"],
 pre[class*="language-"] {
-  @apply bg-[var(--color-surface)] dark:bg-[var(--color-dark-surface)] border border-[var(--ink)];
+  @apply bg-[var(--color-surface)] dark:bg-[var(--color-dark-surface)];
 }
 
 :not(pre) > code[class*="language-"] {
@@ -416,190 +373,120 @@ pre[class*="language-"] {
 }
 
 /* ===========================================
-   Alchemical manuscript
+   The white void
    =========================================== */
 
-/* The engraved plate: a double rule framing its (positioned) element */
-.plate::before,
-.plate::after {
-  content: "";
-  position: absolute;
-  pointer-events: none;
-  z-index: -1;
-  border: 1px solid var(--ink);
-}
-
-.plate::before {
-  inset: 8px;
-}
-
-.plate::after {
-  inset: 12px;
-  opacity: 0.45;
-}
-
-@media (min-width: 768px) {
-  .plate::before {
-    inset: 14px;
-  }
-  .plate::after {
-    inset: 19px;
-  }
-}
-
-@media (min-width: 1280px) {
-  .plate::before {
-    inset: 18px;
-  }
-  .plate::after {
-    inset: 24px;
-  }
-}
-
-/* Display titles scale with the width AND the height of the screen, so a
-   hero still fits above the fold on a 13" laptop (≈1440×780). */
 @layer components {
-  .display-hero {
-    font-size: clamp(3.4rem, min(6.4vw, 11.5vh), 6.5rem);
+  .display {
+    font-size: clamp(2.75rem, 6.4vw, 5rem);
+    line-height: 1;
+    letter-spacing: -0.03em;
   }
-  .display-plate {
-    font-size: clamp(3.2rem, min(6vw, 11vh), 6rem);
+  .display-folio {
+    font-size: clamp(2.5rem, 6vw, 3.75rem);
+    line-height: 1.04;
+    letter-spacing: -0.025em;
+    text-wrap: pretty;
   }
 }
 
-/* Small caps labels */
-.caps {
-  font-family: var(--font-caps);
-  text-transform: uppercase;
-  letter-spacing: 0.2em;
-}
-
-/* The sigil: an engraved seal that opens into the void, Stone glowing */
-.sigil {
-  flex: none;
-  color: var(--sigil-ink, var(--ink));
+/* Transmutation circles draw themselves once, then the Stone appears */
+.seal {
   overflow: visible;
 }
 
-.sigil-void {
-  fill: transparent;
-  transition: fill 0.3s ease;
+.seal path {
+  vector-effect: non-scaling-stroke;
+  stroke-width: 1.2;
+  stroke-linejoin: round;
 }
 
-.sigil-seal {
-  stroke: currentColor;
-  transition: stroke 0.3s ease;
-}
-
-.sigil-stone {
-  fill: currentColor;
-  transform-box: fill-box;
-  transform-origin: center;
-  transition:
-    fill 0.3s ease,
-    transform 0.35s cubic-bezier(0.3, 1.6, 0.5, 1);
-}
-
-.group:hover .sigil-void,
-.group:focus-visible .sigil-void,
-.group:active .sigil-void,
-.sigil[data-active="true"] .sigil-void {
-  fill: currentColor;
-}
-
-.group:hover .sigil-seal,
-.group:focus-visible .sigil-seal,
-.group:active .sigil-seal,
-.sigil[data-active="true"] .sigil-seal {
-  stroke: var(--sigil-paper, var(--paper));
-}
-
-.group:hover .sigil-stone,
-.group:focus-visible .sigil-stone,
-.group:active .sigil-stone,
-.sigil[data-active="true"] .sigil-stone {
+.seal .seal-stone {
   fill: var(--stone);
-  transform: scale(2.1);
-  filter: drop-shadow(0 0 2px var(--stone));
+  stroke: none;
 }
 
-/* Arms of Truth: they crawl out of the sigil and bind the element */
-.arm {
-  position: absolute;
-  pointer-events: none;
-  overflow: visible;
-  color: var(--arm-ink, var(--ink));
-  z-index: 2;
-  /* Fully hidden at rest; the reveal also opens the left margin so the
-     shoulder (drawn at x = 0) is not cut in half. */
-  clip-path: inset(-24px 100% -24px 0);
-  /* leaving: retreat quickly */
-  transition: clip-path 0.18s ease-in;
+@media (prefers-reduced-motion: no-preference) {
+  .seal[data-still="false"] path:not(.seal-stone) {
+    stroke-dasharray: 1;
+    animation: seal-draw 1.4s cubic-bezier(0.6, 0, 0.2, 1) backwards;
+  }
+  .seal[data-still="false"] .seal-stone {
+    animation: seal-ignite 0.6s ease-out 1.5s backwards;
+  }
 }
 
-/* Entering: a fast start so the arm (and the hand riding at its tip) shows
-   up almost at once, then settles. */
-.group:hover .arm,
-.group:focus-visible .arm,
-.group:active .arm {
-  clip-path: inset(-24px -40px -24px -24px);
-  transition: clip-path 0.3s cubic-bezier(0.16, 1, 0.3, 1);
+@keyframes seal-draw {
+  from {
+    stroke-dashoffset: 1;
+  }
 }
 
-.group:hover .arm + .arm,
-.group:focus-visible .arm + .arm,
-.group:active .arm + .arm {
-  transition-delay: 0.04s;
-}
-
-.arm svg {
-  position: absolute;
-  overflow: visible;
-}
-
-.arm-body {
-  inset: 0;
-  width: 100%;
-  height: 100%;
-}
-
-.arm-halo {
-  stroke: var(--arm-paper, var(--paper));
-  fill: none;
-}
-
-.arm-stroke {
-  stroke: currentColor;
-  fill: none;
-}
-
-.arm-hand {
-  opacity: 0;
-  transform: scale(0.3);
-  transform-box: fill-box;
-  transform-origin: center;
-  transition:
-    opacity 0.1s ease,
-    transform 0.1s ease;
-}
-
-.group:hover .arm-hand,
-.group:focus-visible .arm-hand,
-.group:active .arm-hand {
-  opacity: 1;
-  transform: scale(1);
-  transition:
-    opacity 0.12s ease 0.12s,
-    transform 0.24s cubic-bezier(0.3, 1.6, 0.5, 1) 0.12s;
+@keyframes seal-ignite {
+  from {
+    opacity: 0;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .arm {
-    display: none;
+  html {
+    scroll-behavior: auto;
   }
-  .sigil-void,
-  .sigil-seal,
-  .sigil-stone {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none !important;
+  }
+}
+
+/* An arm of Truth: it crawls out from the left and underlines its parent */
+.arm {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(100% - 0.12em);
+  height: 12px;
+  pointer-events: none;
+  color: var(--ink);
+  clip-path: inset(-8px 100% -8px 0);
+  transition: clip-path 0.18s ease-in;
+}
+
+.group:hover .arm,
+.group:focus-visible .arm {
+  clip-path: inset(-8px -20px -8px -2px);
+  transition: clip-path 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* The arm replaces the hairline rather than doubling it */
+.group.underline-hairline {
+  transition: text-decoration-color 0.18s;
+}
+
+.group.underline-hairline:hover,
+.group.underline-hairline:focus-visible {
+  text-decoration-color: transparent;
+}
+
+.arm-body {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.arm-hand {
+  position: absolute;
+  right: -15px;
+  top: -2px;
+  rotate: -14deg;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .arm,
+  .group:hover .arm,
+  .group:focus-visible .arm {
     transition: none;
   }
 }
@@ -607,35 +494,32 @@ pre[class*="language-"] {
 /* Folio: long-form reading (blog posts and notes) */
 .folio {
   font-size: 1.25rem;
-  line-height: 1.65;
-  color: var(--ink);
+  line-height: 1.6;
 }
 
 .folio article > * + * {
-  margin-top: 1.3em;
+  margin-top: 1.2em;
 }
 
 .folio h1,
 .folio h2,
 .folio h3,
 .folio h4 {
-  font-family: var(--font-serif);
-  font-weight: 500;
-  letter-spacing: -0.01em;
   line-height: 1.15;
-  margin-top: 1.8em;
+  margin-top: 2em;
+  text-wrap: balance;
 }
 
 .folio h1 {
-  font-size: 2.4rem;
+  font-size: 2.125rem;
 }
 
 .folio h2 {
-  font-size: 2.05rem;
+  font-size: 1.875rem;
 }
 
 .folio h3 {
-  font-size: 1.6rem;
+  font-size: 1.5rem;
 }
 
 .folio article > :first-child {
@@ -644,22 +528,14 @@ pre[class*="language-"] {
 
 /* Blog posts open with their title as the first heading */
 .folio-post article > h1:first-child {
-  font-size: clamp(3rem, min(6vw, 11vh), 6rem);
-  font-weight: 300;
-  line-height: 0.95;
-  letter-spacing: -0.02em;
+  font-size: clamp(2.5rem, 6vw, 3.75rem);
+  line-height: 1.04;
+  letter-spacing: -0.025em;
+  text-wrap: pretty;
 }
 
-.folio article > h1:first-child + p::first-letter,
-.folio article > h1:first-child + blockquote + p::first-letter {
-  float: left;
-  font-family: var(--font-serif);
-  font-weight: 300;
-  font-size: 4.1em;
-  line-height: 0.82;
-  padding: 0.14em 0.16em 0.04em;
-  margin: 0.08em 0.16em 0 0;
-  border: 3px double var(--ink);
+.folio-post article > h1:first-child + * {
+  margin-top: 2.4em;
 }
 
 .folio p,
@@ -669,77 +545,68 @@ pre[class*="language-"] {
 
 .folio a {
   text-decoration: underline;
+  text-decoration-color: var(--rule-strong);
   text-decoration-thickness: 1px;
-  text-underline-offset: 4px;
+  text-underline-offset: 0.25em;
+  transition: text-decoration-color 0.2s;
+}
+
+.folio a:hover {
+  text-decoration-color: var(--stone);
 }
 
 .folio ul {
-  list-style: none;
-  padding-left: 1.4em;
-}
-
-.folio ul > li::before {
-  content: "—";
-  margin-left: -1.4em;
-  width: 1.4em;
-  display: inline-block;
-  color: var(--muted);
+  list-style: disc;
+  padding-left: 1.2em;
 }
 
 .folio ol {
-  list-style: upper-roman;
-  padding-left: 1.6em;
+  list-style: decimal;
+  padding-left: 1.4em;
+}
+
+.folio li::marker {
+  color: var(--muted);
+}
+
+.folio li + li {
+  margin-top: 0.35em;
 }
 
 .folio :not(pre) > code {
-  font-family: var(--font-mono);
-  font-size: 0.82em;
-  background: transparent;
-  border-bottom: 1px solid var(--rule-strong);
-  padding: 0 0.15em;
+  font-size: 0.8em;
+  padding: 0.15em 0.35em;
   border-radius: 0;
 }
 
 .folio pre {
-  font-size: 0.8rem;
-}
-
-.folio img {
-  border: 1px solid var(--ink);
-  filter: grayscale(1);
+  font-size: 0.875rem;
 }
 
 .folio hr {
   border: 0;
-  text-align: center;
-  height: auto;
-}
-
-.folio hr::after {
-  content: "✦";
-  font-family: var(--font-symbols);
-  font-size: 0.8rem;
-  color: var(--ink);
+  height: 14px;
+  margin-block: 3em;
+  /* the Stone, as a section break */
+  background: var(--stone);
+  clip-path: polygon(50% 0, calc(50% + 5px) 50%, 50% 100%, calc(50% - 5px) 50%);
 }
 
 .folio table {
-  width: 100%;
+  display: block;
+  overflow-x: auto;
   border-collapse: collapse;
-  font-size: 1rem;
+  font-size: 1.125rem;
 }
 
 .folio th,
 .folio td {
   border-bottom: 1px solid var(--rule);
-  padding: 0.5em 0.75em 0.5em 0;
+  padding: 0.5em 2em 0.5em 0;
   text-align: left;
 }
 
 .folio th {
-  font-family: var(--font-caps);
   font-weight: 400;
-  font-size: 0.75rem;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-  border-bottom-color: var(--ink);
+  color: var(--muted);
 }

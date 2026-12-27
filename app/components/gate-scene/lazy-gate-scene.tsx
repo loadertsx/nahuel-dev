@@ -6,7 +6,7 @@ import {
 	useEffect,
 	useState,
 } from "react";
-import { TransmutationCircle } from "~/components/alchemy/glyphs";
+import { Seal } from "~/components/alchemy/seal";
 
 // three.js needs the DOM: the scene is only ever loaded in the browser.
 // Keeping the import out of the server bundle entirely matters: if the SSR
@@ -38,8 +38,7 @@ class SceneBoundary extends Component<
 
 /**
  * The Gate of Truth, safe to render anywhere: on the server and while the
- * 3D bundle loads (or if it fails) it shows the static transmutation circle
- * in its place.
+ * 3D bundle loads (or if it fails) it shows a transmutation circle in its place.
  */
 export function LazyGateScene({
 	className,
@@ -53,7 +52,7 @@ export function LazyGateScene({
 
 	const fallback = (
 		<div className={className}>
-			<TransmutationCircle className="size-full p-[8%]" />
+			<Seal name="hexagram" still className="size-full p-[8%]" />
 		</div>
 	);
 	if (!mounted || !GateScene) return fallback;

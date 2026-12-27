@@ -2,8 +2,6 @@ import { useSearchParams } from "react-router";
 import { LazyGateScene } from "~/components/gate-scene/lazy-gate-scene";
 import type { Route } from "./+types/route";
 
-export const handle = { plate: "Lab · Porta Veritatis" };
-
 export const meta: Route.MetaFunction = () => [
 	{ title: "Lab · The Gate - Loadertsx" },
 	{ name: "robots", content: "noindex" },

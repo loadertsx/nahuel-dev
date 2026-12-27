@@ -1,5 +1,3 @@
-import { useEffect, useState } from "react";
-import { twMerge } from "tailwind-merge";
 import Footer from "./components/footer";
 import Header from "./components/header";
 import "./app.css";
@@ -13,10 +11,10 @@ import {
 	ScrollRestoration,
 } from "react-router";
 import type { Route } from "./+types/root";
-import { ThemeProvider } from "./utils/theme-provider";
+import { THEME_SCRIPT, ThemeProvider } from "./utils/theme-provider";
 
 const FONTS =
-	"https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400;1,500&family=EB+Garamond:ital,wght@0,400;0,500;1,400&family=IBM+Plex+Mono:wght@400;500&family=Noto+Sans+Symbols&family=Pinyon+Script&display=swap";
+	"https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@400;500&display=swap";
 
 export const links = () => [
 	{ rel: "preconnect", href: "https://fonts.googleapis.com" },
@@ -30,41 +28,25 @@ export const links = () => [
 ];
 
 export function Layout({ children }: { children: React.ReactNode }) {
-	const [openMenu, setOpenMenu] = useState(false);
-
-	useEffect(() => {
-		if (document.fonts) {
-			document.fonts.ready.then(() => {
-				document.documentElement.classList.add("fonts-loaded");
-			});
-		} else {
-			document.documentElement.classList.add("fonts-loaded");
-		}
-	}, []);
-
 	return (
-		<html lang="en">
+		// The theme class is set by THEME_SCRIPT before React hydrates.
+		<html lang="en" suppressHydrationWarning>
 			<head>
 				<meta charSet="utf-8" />
 				<meta name="viewport" content="width=device-width, initial-scale=1" />
 				<Meta />
 				<Links />
+				<script
+					// biome-ignore lint/security/noDangerouslySetInnerHtml: static string
+					dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }}
+				/>
 			</head>
-			<body
-				className={twMerge(
-					"overflow-x-hidden font-sans",
-					openMenu ? "overflow-hidden max-h-screen" : "overflow-x-hidden",
-				)}
-			>
+			<body className="overflow-x-clip font-sans">
 				<ThemeProvider>
-					<div className="plate relative isolate min-h-screen">
-						<div className="max-w-[1440px] mx-auto flex flex-col min-h-screen">
-							<Header openMenu={openMenu} setOpenMenu={setOpenMenu} />
-							<main className="flex-1 px-6 md:px-14 xl:px-[120px]">
-								{children}
-							</main>
-							<Footer />
-						</div>
+					<div className="max-w-[1200px] mx-auto px-5 md:px-10 flex flex-col min-h-svh">
+						<Header />
+						<main className="flex-1">{children}</main>
+						<Footer />
 					</div>
 				</ThemeProvider>
 				<ScrollRestoration />

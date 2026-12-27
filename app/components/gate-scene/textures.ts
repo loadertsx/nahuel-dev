@@ -9,12 +9,8 @@ export type Palette = {
 
 export const PALETTES: Record<"light" | "dark", Palette> = {
 	light: { stone: "#f1efea", ink: "#0a0a0a", arms: "#0a0a0a", bg: "#ffffff" },
-	dark: { stone: "#1b1b1b", ink: "#f2f2f2", arms: "#f5f5f5", bg: "#0a0a0a" },
+	dark: { stone: "#3a3a3a", ink: "#f2f2f2", arms: "#f5f5f5", bg: "#0a0a0a" },
 };
-
-const PLANETS = ["☉", "☿", "♀", "☽", "♂", "♃"];
-const SCRIPT =
-	"Quod est inferius est sicut quod est superius · solve et coagula · ex uno omnia · materia prima · separabis terram ab igne · ";
 
 function canvas(width: number, height: number) {
 	const c = document.createElement("canvas");
@@ -25,25 +21,7 @@ function canvas(width: number, height: number) {
 	return { c, ctx };
 }
 
-function textOnCircle(
-	ctx: CanvasRenderingContext2D,
-	text: string,
-	cx: number,
-	cy: number,
-	r: number,
-) {
-	const step = (Math.PI * 2) / text.length;
-	for (let i = 0; i < text.length; i++) {
-		const a = -Math.PI / 2 + i * step;
-		ctx.save();
-		ctx.translate(cx + Math.cos(a) * r, cy + Math.sin(a) * r);
-		ctx.rotate(a + Math.PI / 2);
-		ctx.fillText(text[i], 0, 0);
-		ctx.restore();
-	}
-}
-
-/** Engraved transmutation circle, drawn on a transparent floor texture. */
+/** The transmutation circle, drawn on a transparent floor texture. */
 export function makeCircleTexture(p: Palette) {
 	const S = 2048;
 	const { c, ctx } = canvas(S, S);
@@ -59,27 +37,9 @@ export function makeCircleTexture(p: Palette) {
 		ctx.stroke();
 	};
 	ring(1000, 10);
-	ring(960, 4);
 	ring(800, 6);
 	ring(420, 5);
 	ring(150, 4);
-
-	for (let i = 0; i < 96; i++) {
-		const a = (i / 96) * Math.PI * 2;
-		const outer = i % 8 === 0 ? 998 : 984;
-		ctx.lineWidth = 3;
-		ctx.beginPath();
-		ctx.moveTo(C + Math.cos(a) * 962, C + Math.sin(a) * 962);
-		ctx.lineTo(C + Math.cos(a) * outer, C + Math.sin(a) * outer);
-		ctx.stroke();
-	}
-
-	ctx.font = "italic 46px Georgia, 'Times New Roman', serif";
-	ctx.textAlign = "center";
-	ctx.textBaseline = "middle";
-	textOnCircle(ctx, SCRIPT + SCRIPT, C, C, 880);
-	ctx.font = "italic 34px Georgia, 'Times New Roman', serif";
-	textOnCircle(ctx, "nigredo · albedo · citrinitas · rubedo · ", C, C, 360);
 
 	const hex = (off: number) => {
 		ctx.lineWidth = 6;
@@ -97,19 +57,13 @@ export function makeCircleTexture(p: Palette) {
 	hex(-Math.PI / 2);
 	hex(Math.PI / 2);
 
-	ctx.font = "64px 'Noto Sans Symbols', 'Segoe UI Symbol', serif";
 	for (let i = 0; i < 6; i++) {
 		const a = -Math.PI / 2 + (i * Math.PI) / 3;
-		const x = C + Math.cos(a) * 800;
-		const y = C + Math.sin(a) * 800;
 		ctx.fillStyle = p.bg;
 		ctx.beginPath();
-		ctx.arc(x, y, 74, 0, Math.PI * 2);
+		ctx.arc(C + Math.cos(a) * 800, C + Math.sin(a) * 800, 60, 0, Math.PI * 2);
 		ctx.fill();
-		ctx.lineWidth = 6;
 		ctx.stroke();
-		ctx.fillStyle = p.ink;
-		ctx.fillText(PLANETS[i], x, y + 4);
 	}
 
 	const tex = new CanvasTexture(c);

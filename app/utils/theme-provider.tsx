@@ -11,6 +11,18 @@ const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
 
 const THEME_STORAGE_KEY = "theme-preference";
 
+/**
+ * Runs in the <head>, before the first paint, so the page never flashes in
+ * the wrong theme. Mirrors getInitialTheme.
+ */
+export const THEME_SCRIPT = `(() => {
+	let theme;
+	try { theme = localStorage.getItem("${THEME_STORAGE_KEY}"); } catch {}
+	if (theme !== "light" && theme !== "dark")
+		theme = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+	document.documentElement.classList.add(theme);
+})()`;
+
 function getInitialTheme(): Theme {
 	if (typeof window === "undefined") return Theme.LIGHT;
 
