@@ -167,7 +167,10 @@ async function relationWrites(
 }
 
 /** Run writes as one D1 batch: they all apply or none does. */
-async function runAtomically(db: Database, [first, ...rest]: [Write, ...Write[]]) {
+async function runAtomically(
+	db: Database,
+	[first, ...rest]: [Write, ...Write[]],
+) {
 	await db.batch([first, ...rest]);
 }
 
