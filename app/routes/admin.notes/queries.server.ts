@@ -14,7 +14,9 @@ export async function getAllNotesAdmin(db: Database) {
 			topicName: topics.name,
 			updatedAt: notes.updatedAt,
 			relatedNotesCount: sql<number>`(
-				SELECT count(*) FROM note_relations
+				SELECT count(DISTINCT CASE WHEN note_id = ${notes.id}
+					THEN related_note_id ELSE note_id END)
+				FROM note_relations
 				WHERE note_id = ${notes.id} OR related_note_id = ${notes.id}
 			)`.as("related_notes_count"),
 		})

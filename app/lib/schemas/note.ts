@@ -12,3 +12,23 @@ export const noteSchema = z.object({
 });
 
 export type NoteFormData = z.infer<typeof noteSchema>;
+
+/**
+ * The `relatedNoteIds` form field: a JSON array of note ids.
+ * A missing field means no relations; malformed JSON fails validation.
+ */
+export const relatedNoteIdsSchema = z.preprocess(
+	(raw) => {
+		if (raw === null || raw === undefined || raw === "") return [];
+		if (typeof raw !== "string") return raw;
+		try {
+			return JSON.parse(raw);
+		} catch {
+			return raw;
+		}
+	},
+	z
+		.array(z.string().min(1))
+		.max(50, "Too many related notes")
+		.transform((ids) => [...new Set(ids)]),
+);

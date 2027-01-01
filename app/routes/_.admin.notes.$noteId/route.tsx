@@ -3,7 +3,7 @@ import { NoteForm } from "~/components/admin/NoteForm";
 import database from "~/db";
 import { requireAdmin } from "~/lib/auth/require-admin.server";
 import { getTopics } from "~/lib/queries/topics.server";
-import { noteSchema } from "~/lib/schemas/note";
+import { noteSchema, relatedNoteIdsSchema } from "~/lib/schemas/note";
 import {
 	getAllNotesForSelection,
 	getNote,
@@ -64,11 +64,9 @@ export async function action({ request, context, params }: Route.ActionArgs) {
 		return data({ error: "Invalid clientUpdatedAt" }, { status: 400 });
 	}
 
-	let relatedNoteIds: string[] | undefined;
-	try {
-		relatedNoteIds = JSON.parse(relatedNoteIdsRaw || "[]");
-	} catch {
-		relatedNoteIds = undefined;
+	const relatedNoteIds = relatedNoteIdsSchema.safeParse(relatedNoteIdsRaw);
+	if (!relatedNoteIds.success) {
+		return data({ error: "Invalid relatedNoteIds" }, { status: 400 });
 	}
 
 	const db = database(context.cloudflare.env.BLOG_DB);
@@ -82,7 +80,7 @@ export async function action({ request, context, params }: Route.ActionArgs) {
 			status: result.data.status,
 		},
 		clientUpdatedAt,
-		relatedNoteIds,
+		relatedNoteIds.data,
 	);
 
 	return data(syncResult);
