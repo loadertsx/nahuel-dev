@@ -597,8 +597,7 @@ const RING_RADII = [3.12, 2.5, 1.3];
  */
 function Reaction({ palette, dark }: { palette: Palette; dark: boolean }) {
 	const glowMap = useMemo(
-		() =>
-			makeCircleTexture({ ...palette, ink: "#ffffff", bg: "rgba(0,0,0,0)" }),
+		() => makeCircleTexture({ ...palette, ink: "#ffffff" }),
 		[palette],
 	);
 	const glow = useRef<MeshBasicMaterial>(null);

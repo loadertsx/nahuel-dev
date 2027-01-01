@@ -1,14 +1,10 @@
 import { data } from "react-router";
-import { Eyebrow } from "~/components/alchemy/ornament";
-import { SigilLink } from "~/components/alchemy/sigil-link";
 import { MarkdownView } from "~/components/markdown";
 import database from "~/db";
-import { manuscriptDate, parseBlogDate } from "~/utils/manuscript";
+import { formatDate, parseBlogDate } from "~/utils/dates";
 import { markdownParser } from "~/utils/md.server";
 import type { Route } from "../blog.$slug/+types/route";
 import { getBlogPost } from "./queries.server";
-
-export const handle = { plate: "Plate IV · Folio" };
 
 export function headers(_: Route.HeadersArgs) {
 	return {
@@ -26,7 +22,7 @@ export async function loader({ params, context }: Route.LoaderArgs) {
 		content,
 		tags: post?.tags,
 		title: post?.title,
-		date: date ? manuscriptDate(date) : null,
+		date: date ? formatDate(date, { long: true }) : null,
 	});
 }
 
@@ -41,11 +37,11 @@ export default function BlogId({ loaderData }: Route.ComponentProps) {
 	const { content, tags, date } = loaderData;
 
 	return (
-		<div className="max-w-[760px] pt-8 md:pt-14 pb-8 space-y-6">
-			<SigilLink to="/blog">Back to the Codex</SigilLink>
-			<Eyebrow fig="Folio" label={date ?? "Undated"} />
-			{tags && <p className="italic text-[1rem] text-[var(--muted)]">{tags}</p>}
-			<div className="folio folio-post border-t border-[var(--ink)] pt-8 md:pt-10">
+		<div className="max-w-[680px] mx-auto pt-12 md:pt-24">
+			<p className="text-[var(--muted)] mb-4">
+				{[date, tags].filter(Boolean).join(" — ")}
+			</p>
+			<div className="folio folio-post">
 				{content && <MarkdownView content={content} />}
 			</div>
 		</div>

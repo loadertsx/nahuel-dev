@@ -1,25 +1,25 @@
 import { CONTACT_LINKS } from "~/utils/contact";
-import { toRoman } from "~/utils/manuscript";
-import { SigilLink } from "./alchemy/sigil-link";
 
 export default function Footer() {
 	return (
-		<footer className="mx-6 md:mx-14 xl:mx-[120px] mt-16 md:mt-24 pt-9 pb-10 md:pb-14 border-t border-[var(--rule)] flex flex-col md:flex-row md:items-center md:justify-between gap-5">
-			<div className="flex flex-col md:flex-row md:items-center gap-3.5 md:gap-7">
-				<span className="caps text-[0.68rem] tracking-[0.3em] text-[var(--muted)]">
-					Connect
-				</span>
-				<div className="flex flex-wrap gap-x-6 gap-y-2">
-					{CONTACT_LINKS.map((link) => (
-						<SigilLink key={link.href} href={link.href}>
+		<footer className="flex flex-col md:flex-row md:items-center md:justify-between gap-x-8 gap-y-2 mt-24 md:mt-36 pb-8 md:pb-10 text-[var(--muted)]">
+			<p className="italic">One is all, all is one.</p>
+			<div className="flex gap-7">
+				{CONTACT_LINKS.map((link) => {
+					const external = !link.href.startsWith("mailto:");
+					return (
+						<a
+							key={link.href}
+							href={link.href}
+							target={external ? "_blank" : undefined}
+							rel={external ? "noopener noreferrer" : undefined}
+							className="inline-flex items-center min-h-11 hover:text-[var(--ink)] transition-colors"
+						>
 							{link.label}
-						</SigilLink>
-					))}
-				</div>
+						</a>
+					);
+				})}
 			</div>
-			<p className="font-script text-[1.5rem] text-[var(--muted)]">
-				Solve et coagula — {toRoman(new Date().getFullYear())}
-			</p>
 		</footer>
 	);
 }
